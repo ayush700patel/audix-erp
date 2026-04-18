@@ -104,7 +104,7 @@ erp/
 
 1. **Clone & Navigate**
 ```bash
-cd "c:\Users\THIRUVENGADAM\Documents\Mini Project\erp"
+cd "C:\Users\lawku\OneDrive\Desktop\ayush folder\tutil60\website\erp>"
 ```
 
 2. **Create Virtual Environment**
