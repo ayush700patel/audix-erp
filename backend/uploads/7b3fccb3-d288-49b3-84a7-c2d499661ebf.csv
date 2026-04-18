@@ -1,0 +1,57 @@
+Metric,Value
+Total Records,4800
+Total Fees,"₹720,000,000"
+Collected,"₹313,450,000"
+Outstanding,"₹408,178,000"
+Collection Rate,43.5%
+Student ID,Name,Semester,Base Fee,CGST,SGST,IGST,Paid,Due,Status
+STU24CSE0001,CSE Student 1,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0001,CSE Student 1,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0001,CSE Student 1,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0001,CSE Student 1,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0002,CSE Student 2,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0002,CSE Student 2,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0002,CSE Student 2,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0002,CSE Student 2,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0003,CSE Student 3,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0003,CSE Student 3,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0003,CSE Student 3,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0003,CSE Student 3,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0004,CSE Student 4,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0004,CSE Student 4,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0004,CSE Student 4,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0004,CSE Student 4,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0005,CSE Student 5,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0005,CSE Student 5,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0005,CSE Student 5,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0005,CSE Student 5,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0006,CSE Student 6,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0006,CSE Student 6,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0006,CSE Student 6,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0006,CSE Student 6,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0007,CSE Student 7,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0007,CSE Student 7,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0007,CSE Student 7,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0007,CSE Student 7,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0008,CSE Student 8,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0008,CSE Student 8,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0008,CSE Student 8,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0008,CSE Student 8,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0009,CSE Student 9,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0009,CSE Student 9,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0009,CSE Student 9,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0009,CSE Student 9,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0010,CSE Student 10,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0010,CSE Student 10,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0010,CSE Student 10,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0010,CSE Student 10,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0011,CSE Student 11,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0011,CSE Student 11,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0011,CSE Student 11,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0011,CSE Student 11,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0012,CSE Student 12,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹100,500",partial
+STU24CSE0012,CSE Student 12,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0012,CSE Student 12,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹150,500",unpaid
+STU24CSE0012,CSE Student 12,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0013,CSE Student 13,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid
+STU24CSE0013,CSE Student 13,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000",₹0,paid

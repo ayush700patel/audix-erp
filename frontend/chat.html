@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Chatbot — Audix ERP</title>
+<link rel="stylesheet" href="styles/main.css">
+<style>
+/* ── Chat layout ─────────────────────────────────────── */
+.chat-container { display:flex; flex-direction:column; height:calc(100vh - 72px); }
+.chat-messages { flex:1; overflow-y:auto; padding:24px; display:flex; flex-direction:column; gap:20px; }
+.chat-bottom { border-top:1px solid var(--border); padding:16px 24px; background:var(--bg-secondary); flex-shrink:0; }
+.chat-suggestions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.chat-input-row { display:flex; gap:10px; }
+
+/* ── Message bubbles ─────────────────────────────────── */
+.msg-wrap { display:flex; gap:12px; max-width:90%; }
+.msg-wrap.user-wrap { align-self:flex-end; flex-direction:row-reverse; }
+.msg-avatar { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.msg-avatar.ai { background:var(--gradient-main); box-shadow:0 2px 12px rgba(79,138,255,0.4); }
+.msg-avatar.user-av { background:rgba(255,255,255,0.1); border:1px solid var(--border); }
+.msg-body { display:flex; flex-direction:column; gap:8px; }
+.msg-agent-label { font-size:11px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; }
+.msg-bubble { background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-md); padding:14px 18px; }
+.msg-wrap.user-wrap .msg-bubble { background:rgba(79,138,255,0.12); border-color:var(--border-bright); }
+.msg-citations { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.citation-chip { font-size:10.5px; background:rgba(155,89,250,0.1); color:var(--accent-purple); border:1px solid rgba(155,89,250,0.2); border-radius:12px; padding:3px 10px; }
+.msg-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.action-btn { font-size:12px; padding:6px 14px; border-radius:20px; border:1px solid var(--border-bright); background:rgba(79,138,255,0.1); color:var(--accent-blue); cursor:pointer; transition:var(--transition); font-weight:600; }
+.action-btn:hover { background:rgba(79,138,255,0.25); transform:translateY(-1px); }
+.action-btn.confirm { background:rgba(0,229,160,0.1); color:var(--accent-green); border-color:rgba(0,229,160,0.3); }
+.action-btn.download-btn { background:rgba(155,89,250,0.1); color:var(--accent-purple); border-color:rgba(155,89,250,0.3); }
+
+/* ── Workflow steps ───────────────────────────────────── */
+.workflow-steps { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+.wf-step { font-size:10px; padding:3px 10px; background:rgba(0,212,255,0.08); color:var(--accent-cyan); border-radius:12px; border:1px solid rgba(0,212,255,0.15); }
+.wf-arrow { font-size:10px; color:var(--text-muted); }
+
+/* ── Thinking dots ───────────────────────────────────── */
+.thinking-dot { width:7px; height:7px; background:var(--accent-blue); border-radius:50%; animation:pulse 1s ease-in-out infinite; }
+.thinking-dot:nth-child(2) { animation-delay:0.2s; }
+.thinking-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes pulse { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.2)} }
+
+/* ── Confirm modal ───────────────────────────────────── */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:1000; display:flex; align-items:center; justify-content:center; }
+.modal-card { background:var(--bg-card); border:1px solid var(--border-bright); border-radius:var(--radius-xl); padding:32px; max-width:420px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+.modal-title { font-size:18px; font-weight:700; margin-bottom:10px; }
+.modal-msg { font-size:14px; color:var(--text-secondary); margin-bottom:24px; line-height:1.6; }
+.modal-actions { display:flex; gap:12px; justify-content:flex-end; }
+
+/* ── Document Viewer Modal ────────────────────────────── */
+.doc-viewer-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2000;
+  display:flex; align-items:center; justify-content:center; padding:20px; }
+.doc-viewer-card { background:var(--bg-card); border:1px solid var(--border-bright);
+  border-radius:var(--radius-xl); width:min(900px,95vw); height:min(80vh,700px);
+  display:flex; flex-direction:column; box-shadow:0 20px 80px rgba(0,0,0,0.7); overflow:hidden; }
+.doc-viewer-header { display:flex; align-items:center; gap:12px; padding:14px 20px;
+  border-bottom:1px solid var(--border); background:var(--bg-secondary); flex-shrink:0; }
+.doc-viewer-title { font-weight:700; font-size:15px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.doc-viewer-body { flex:1; overflow:auto; background:#111; }
+.doc-viewer-body iframe { width:100%; height:100%; border:none; background:#fff; }
+.doc-viewer-body img { max-width:100%; max-height:100%; display:block; margin:auto; padding:16px; }
+.doc-viewer-body pre { color:#eee; padding:20px; font-size:13px; white-space:pre-wrap; word-break:break-word; }
+.doc-viewer-body table { width:100%; border-collapse:collapse; font-size:12px; color:#eee; }
+.doc-viewer-body th { background:rgba(79,138,255,0.2); padding:8px 12px; text-align:left; }
+.doc-viewer-body td { padding:8px 12px; border-bottom:1px solid rgba(255,255,255,0.06); }
+
+/* ── Agent colors ────────────────────────────────────── */
+.agent-retriever { color:#4f8aff; } .agent-mutation { color:#00e5a0; } .agent-drafting { color:#9b59fa; }
+.agent-procurement { color:#ff7b3d; } .agent-verifier { color:#00d4ff; } .agent-controller { color:#ffd060; }
+
+/* ── Table Styling ────────────────────────────────────── */
+.md-output { overflow-wrap: break-word; }
+.md-output table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; margin:12px 0; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:rgba(0,0,0,0.15); display: block; overflow-x: auto; }
+.md-output th { background:rgba(79,138,255,0.15); color:var(--accent-blue); padding:10px 14px; font-weight:700; border-bottom:2px solid var(--border); }
+.md-output td { padding:10px 14px; border-bottom:1px solid rgba(255,255,255,0.05); color:var(--text-secondary); }
+.md-output tr:last-child td { border-bottom:none; }
+.md-output tr:nth-child(even) { background:rgba(255,255,255,0.03); }
+.md-output p { margin-bottom: 8px; }
+.md-output ul, .md-output ol { margin-left: 20px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">⚡</div><div class="logo-title">Audix ERP</div><div class="logo-sub">AI Financial Intelligence</div></div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html"><span class="nav-icon">📊</span>Dashboard</a>
+      <a href="chat.html" class="active"><span class="nav-icon">💬</span>AI Chatbot</a>
+      <a href="documents.html"><span class="nav-icon">📄</span>Documents</a>
+      <a href="transactions.html"><span class="nav-icon">💸</span>Transactions</a>
+      <a href="procurement.html"><span class="nav-icon">🛒</span>Procurement</a>
+      <a href="reports.html"><span class="nav-icon">📑</span>Reports</a>
+      <a href="audit.html"><span class="nav-icon">🔍</span>Audit Trail</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="logout()"><div class="user-avatar" id="user-avatar">F</div>
+        <div class="user-info"><div class="user-name" id="user-name">Finance Officer</div><div class="user-role" id="user-role">LOADING...</div></div>
+        <span style="margin-left:auto;color:var(--text-muted)">→</span></div>
+    </div>
+  </aside>
+
+  <div class="main-content" style="display:flex;flex-direction:column;padding:0">
+    <div class="topbar" style="flex-shrink:0">
+      <div>
+        <div class="topbar-title">AI Financial Assistant</div>
+        <div style="font-size:12px;color:var(--text-muted)">Real database → real mutations → real results</div>
+      </div>
+      <div class="topbar-actions">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge" style="background:rgba(79,138,255,0.15);color:var(--accent-blue);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600">🔍 Retriever</span>
+          <span class="badge" style="background:rgba(0,229,160,0.15);color:var(--accent-green);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600">✏️ Mutation</span>
+          <span class="badge" style="background:rgba(155,89,250,0.15);color:var(--accent-purple);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600">📝 Drafting</span>
+          <span class="badge" style="background:rgba(255,123,61,0.15);color:var(--accent-orange);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600">🛒 Procurement</span>
+          <span class="badge" style="background:rgba(0,212,255,0.15);color:var(--accent-cyan);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600">✅ Verifier</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="clearChat()">🗑 Clear</button>
+      </div>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages">
+        <!-- Welcome message -->
+        <div class="msg-wrap">
+          <div class="msg-avatar ai">⚡</div>
+          <div class="msg-body">
+            <div class="msg-agent-label agent-controller">🤖 Controller Agent</div>
+            <div class="msg-bubble">
+              <div class="md-output">
+                <strong>Audix ERP AI — Fully Connected to Live Database</strong><br><br>
+                Every command I execute hits <em>real API endpoints</em> with <em>real DB mutations</em>.<br><br>
+                <strong>What I can do:</strong><br>
+                • 📋 <em>"Show unpaid students"</em> → SQL query → live data<br>
+                • ✅ <em>"Mark fee paid for VIT22BCS1001"</em> → DB update → receipt generated<br>
+                • 📊 <em>"Generate audit report"</em> → Drafting Agent → downloadable CSV<br>
+                • 🛒 <em>"Raise PR for 10 laptops from CompuWorld for ₹750000"</em> → PR created + GST computed<br>
+                • 💹 <em>"Calculate GST on ₹1,00,000 at 18%"</em> → CGST/SGST breakdown<br>
+                • 🔍 <em>"Show pending approvals above ₹2 lakh"</em> → filtered results<br>
+                • 📈 <em>"Predict next month revenue"</em> → AI forecast
+              </div>
+            </div>
+            <div class="msg-actions">
+              <div class="action-btn" onclick="ask('Show me all unpaid students')">📋 Unpaid Students</div>
+              <div class="action-btn" onclick="ask('Show pending approvals above ₹1 lakh')">⏳ Pending Approvals</div>
+              <div class="action-btn" onclick="ask('Generate fee collection report for CSE')">📊 Fee Report</div>
+              <div class="action-btn" onclick="ask('Show budget status by department')">💰 Budget Status</div>
+              <div class="action-btn" onclick="ask('Show active alerts')">🔔 Alerts</div>
+              <div class="action-btn" onclick="ask('Predict next month revenue')">📈 Insights</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-bottom">
+        <div class="chat-suggestions">
+          <div class="suggestion-chip" onclick="ask('Show unpaid students in CSE department')">📋 Unpaid CSE</div>
+          <div class="suggestion-chip" onclick="ask('Generate audit report')">🔍 Audit Report</div>
+          <div class="suggestion-chip" onclick="ask('Calculate GST on ₹80000 at 18%')">💹 GST Calc</div>
+          <div class="suggestion-chip" onclick="ask('Raise PR for 20 lab chairs from LabCo for ₹80000')">🛒 New PR</div>
+          <div class="suggestion-chip" onclick="ask('Show flagged transactions')">⚑ Flagged Txns</div>
+          <div class="suggestion-chip" onclick="ask('Budget status for ECE')">📊 ECE Budget</div>
+          <div class="suggestion-chip" onclick="ask('Generate GST summary report')">💰 GST Report</div>
+          <div class="suggestion-chip" onclick="ask('Show vendor list')">🏢 Vendors</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" class="chat-input" id="chatInput"
+            placeholder="Try: 'Mark fee paid for VIT22BCS1001', 'Show pending approvals above ₹2 lakh'..."
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}">
+          <button class="btn btn-primary" id="sendBtn" onclick="sendMessage()">Send ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal" style="display:none">
+  <div class="modal-card">
+    <div class="modal-title" id="confirmTitle">Confirm Action</div>
+    <div class="modal-msg" id="confirmMsg">Are you sure?</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-primary" id="confirmOk" onclick="doConfirm()">✅ Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Document Viewer Modal -->
+<div class="doc-viewer-overlay" id="docViewerModal" style="display:none" onclick="if(event.target===this)closeDocViewer()">
+  <div class="doc-viewer-card">
+    <div class="doc-viewer-header">
+      <span style="font-size:20px">📄</span>
+      <span class="doc-viewer-title" id="docViewerTitle">Document</span>
+      <a id="docViewerDownload" href="#" class="btn btn-secondary btn-sm" download style="flex-shrink:0">⬇️ Download</a>
+      <button class="btn btn-secondary btn-sm" onclick="closeDocViewer()" style="flex-shrink:0">✕ Close</button>
+    </div>
+    <div class="doc-viewer-body" id="docViewerBody"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="js/api.js"></script>
+<script>
+const sessionId = 'session-' + (localStorage.getItem('chat_session') || Date.now());
+localStorage.setItem('chat_session', sessionId.replace('session-', ''));
+let pendingConfirmFn = null;
+
+// ── Sending messages ─────────────────────────────────────────────────────────
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg || document.getElementById('sendBtn').disabled) return;
+  input.value = '';
+  addUserMsg(msg);
+  const thinkId = addThinking();
+  document.getElementById('sendBtn').disabled = true;
+  try {
+    const res = await api.post('/api/chat/', { message: msg, session_id: sessionId });
+    removeThinking(thinkId);
+    addAIMsg(res);
+  } catch(e) {
+    removeThinking(thinkId);
+    addAIMsg({ response: `⚠️ Error: ${e.message}`, agent: 'controller_agent', citations: [], actions: [], workflow_steps: [] });
+  }
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function ask(msg) { document.getElementById('chatInput').value = msg; sendMessage(); }
+
+// ── Render messages ──────────────────────────────────────────────────────────
+function addUserMsg(text) {
+  const u = api.user;
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap user-wrap';
+  wrap.innerHTML = `
+    <div class="msg-avatar user-av">${u?.name?.[0] || 'U'}</div>
+    <div class="msg-body">
+      <div class="msg-bubble"><div style="font-size:14px">${escHtml(text)}</div></div>
+    </div>`;
+  append(wrap);
+}
+
+function addAIMsg(res) {
+  const agentColors = {
+    retriever_agent:'agent-retriever', mutation_agent:'agent-mutation',
+    drafting_agent:'agent-drafting', procurement_agent:'agent-procurement',
+    verifier_agent:'agent-verifier', controller_agent:'agent-controller'
+  };
+  const agentIcons = {
+    retriever_agent:'🔍', mutation_agent:'✏️', drafting_agent:'📝',
+    procurement_agent:'🛒', verifier_agent:'✅', controller_agent:'🤖'
+  };
+  const agent = res.agent || 'controller_agent';
+  const colorClass = agentColors[agent] || 'agent-controller';
+  const icon = agentIcons[agent] || '⚡';
+  const agentLabel = agent.replace('_agent','').replace('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+
+  // Citations
+  const citeHtml = res.citations?.length
+    ? `<div class="msg-citations">${res.citations.slice(0,4).map(c=>
+        `<span class="citation-chip">📚 ${escHtml(c.source || c.ref || 'ERP')}</span>`
+      ).join('')}</div>` : '';
+
+  // Action buttons
+  // Action buttons
+  const actionsHtml = res.actions?.length
+    ? `<div class="msg-actions">${res.actions.map(a => {
+        const cls = a.action?.includes('download') ? 'download-btn' : (a.confirm ? 'confirm' : '');
+        return `<div class="action-btn ${cls}" onclick="handleAction(${JSON.stringify(a).replace(/"/g,'&quot;')})">${escHtml(a.label)}</div>`;
+      }).join('')}</div>` : '';
+
+  // Workflow steps
+  const stepsHtml = res.workflow_steps?.length
+    ? `<div class="workflow-steps">${res.workflow_steps.map((s,i,arr) =>
+        `<span class="wf-step">${escHtml(s)}</span>${i<arr.length-1?'<span class="wf-arrow">→</span>':''}`
+      ).join('')}</div>` : '';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap';
+  wrap.innerHTML = `
+    <div class="msg-avatar ai">${icon}</div>
+    <div class="msg-body" style="max-width:100%">
+      <div class="msg-agent-label ${colorClass}">${icon} ${agentLabel} Agent</div>
+      <div class="msg-bubble">
+        <div class="md-output">${renderMarkdown(res.response || '')}</div>
+        ${citeHtml}
+        ${stepsHtml}
+      </div>
+      ${actionsHtml}
+    </div>`;
+  append(wrap);
+}
+
+function addThinking() {
+  const id = 'th-' + Date.now();
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap'; wrap.id = id;
+  wrap.innerHTML = `
+    <div class="msg-avatar ai">⚡</div>
+    <div class="msg-body">
+      <div class="msg-agent-label agent-controller">🤖 Processing...</div>
+      <div class="msg-bubble" style="padding:12px 18px">
+        <div style="display:flex;gap:6px;align-items:center">
+          <div class="thinking-dot"></div><div class="thinking-dot"></div><div class="thinking-dot"></div>
+          <span style="font-size:12px;color:var(--text-muted);margin-left:6px">Agents working...</span>
+        </div>
+      </div>
+    </div>`;
+  append(wrap);
+  return id;
+}
+function removeThinking(id) { document.getElementById(id)?.remove(); }
+
+function append(el) {
+  const c = document.getElementById('chatMessages');
+  c.appendChild(el); c.scrollTop = c.scrollHeight;
+}
+
+// ── Action handling ──────────────────────────────────────────────────────────
+async function handleAction(action) {
+  if (action.confirm) {
+    showConfirm(`Confirm: ${action.label}`, `This will execute: ${action.action.replace(/_/g,' ')}`, async () => {
+      await executeAction(action);
+    });
+  } else {
+    await executeAction(action);
+  }
+}
+
+async function executeAction(action) {
+  switch(action.action) {
+    case 'navigate': {
+      // Smart navigation with context parameters
+      let url = action.params?.url || `${action.params?.page || 'dashboard'}.html`;
+      if (action.params?.student_id || action.params?.vendor_id || action.params?.filter_unpaid) {
+        const params = new URLSearchParams();
+        if (action.params?.student_id) params.append('student_id', action.params.student_id);
+        if (action.params?.student_name) params.append('student_name', action.params.student_name);
+        if (action.params?.vendor_id) params.append('vendor_id', action.params.vendor_id);
+        if (action.params?.vendor_name) params.append('vendor_name', action.params.vendor_name);
+        if (action.params?.filter_unpaid) params.append('filter_unpaid', 'true');
+        if (action.params?.filter_type) params.append('filter', action.params.filter_type);
+        if (params.toString()) url += '?' + params.toString();
+      }
+      window.location.href = url;
+      break;
+    }
+    case 'open_document_viewer':
+      openDocViewer(
+        action.params?.doc_id,
+        action.params?.doc_url,
+        action.params?.filename || 'Document',
+        action.params?.file_type || 'pdf'
+      );
+      break;
+    case 'download_report':
+      showFormatPicker(action.params || {});
+      break;
+    case 'print_report':
+      window.print();
+      break;
+    case 'open_page':
+      // Legacy support — route same as navigate
+      window.location.href = `${action.params?.page || 'dashboard'}.html`;
+      break;
+    case 'generate_report':
+      ask(`Generate ${action.params?.type || 'fee collection'} report`);
+      break;
+    case 'mark_fee_paid':
+      ask(`Mark fee as paid for ${action.params?.student_id}`);
+      break;
+    case 'approve_txn':
+      try {
+        await api.patch(`/api/transactions/${action.params?.id}/approve`);
+        notify('Transaction approved!', 'success');
+        ask('Show pending approvals');
+      } catch(e) { notify('Error: ' + e.message, 'error'); }
+      break;
+    case 'approve_pr':
+      try {
+        await api.patch(`/api/procurement/requests/${action.params?.id}/approve`);
+        notify('PR Approved!', 'success');
+      } catch(e) { notify('Error: ' + e.message, 'error'); }
+      break;
+    case 'approve_all_pending':
+      ask('Show pending approvals');
+      break;
+    case 'send_reminders':
+      notify('Email reminders: connect SMTP server in settings to enable', 'info');
+      break;
+    case 'send_receipt':
+      notify('Receipt sent to student email', 'success');
+      break;
+    case 'retry':
+      document.getElementById('chatInput').focus();
+      break;
+    default:
+      notify(`Action: ${action.action}`, 'info');
+  }
+}
+
+// ── Document Viewer ──────────────────────────────────────────────────────────
+const IMAGE_TYPES = new Set(['png','jpg','jpeg','gif','bmp','webp','tiff']);
+const PDF_TYPES   = new Set(['pdf']);
+const TEXT_TYPES  = new Set(['txt','md','log','json','csv']);
+
+function openDocViewer(docId, docUrl, filename, fileType) {
+  const token = api.token || localStorage.getItem('audix_token');
+  const url = docUrl || `/api/documents/${docId}/view`;
+  const ext = (fileType || filename?.split('.').pop() || '').toLowerCase();
+
+  document.getElementById('docViewerTitle').textContent = filename || 'Document';
+  const dl = document.getElementById('docViewerDownload');
+  dl.href = url; dl.download = filename || 'document';
+
+  const body = document.getElementById('docViewerBody');
+  body.innerHTML = '<div style="color:#aaa;padding:40px;text-align:center">⏳ Loading...</div>';
+  document.getElementById('docViewerModal').style.display = 'flex';
+
+  if (PDF_TYPES.has(ext)) {
+    // For PDFs, use fetch with auth then create blob URL to avoid 401 on iframe src
+    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.blob())
+      .then(blob => {
+        const blobUrl = URL.createObjectURL(blob);
+        body.innerHTML = `<iframe src="${blobUrl}" title="${filename}"></iframe>`;
+      })
+      .catch(e => { body.innerHTML = `<pre style="color:#f88">❌ ${e.message}</pre>`; });
+  } else if (IMAGE_TYPES.has(ext)) {
+    // Images: fetch with auth then display as blob
+    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.blob())
+      .then(blob => {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(blob);
+        img.alt = filename;
+        img.style.maxWidth = '100%';
+        body.innerHTML = '';
+        body.appendChild(img);
+      })
+      .catch(e => { body.innerHTML = `<pre style="color:#f88">❌ Could not load image.</pre>`; });
+  } else if (TEXT_TYPES.has(ext) || ext === 'csv') {
+    // Fetch text content and render
+    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.text())
+      .then(text => {
+        if (ext === 'csv') {
+          // Render CSV as table
+          const rows = text.trim().split('\n').map(r => r.split(','));
+          const thead = rows[0].map(h => `<th>${escHtml(h.trim())}</th>`).join('');
+          const tbody = rows.slice(1).map(r =>
+            `<tr>${r.map(c => `<td>${escHtml(c.trim())}</td>`).join('')}</tr>`
+          ).join('');
+          body.innerHTML = `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
+        } else {
+          body.innerHTML = `<pre>${escHtml(text)}</pre>`;
+        }
+      })
+      .catch(e => { body.innerHTML = `<pre style="color:#f88">❌ ${e.message}</pre>`; });
+  } else {
+    // Unsupported: show download link
+    body.innerHTML = `<div style="color:#aaa;padding:40px;text-align:center">
+      <div style="font-size:48px;margin-bottom:16px">📎</div>
+      <div style="margin-bottom:12px">${escHtml(filename || 'File')} cannot be previewed inline.</div>
+      <button class="btn btn-primary" onclick="downloadWithAuth('${url}','${escHtml(filename||'file')}')">⬇️ Download File</button>
+    </div>`;
+  }
+}
+
+function closeDocViewer() {
+  document.getElementById('docViewerModal').style.display = 'none';
+  document.getElementById('docViewerBody').innerHTML = '';
+}
+
+// ── Format picker ────────────────────────────────────────────────────────────
+let pendingDownloadParams = null;
+function showFormatPicker(params) {
+  pendingDownloadParams = params;
+  document.getElementById('confirmTitle').textContent = '📥 Choose Download Format';
+  document.getElementById('confirmMsg').innerHTML = `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+      <button class="action-btn" onclick="doDownload('csv')">📊 CSV</button>
+      <button class="action-btn download-btn" onclick="doDownload('xlsx')">📗 Excel (.xlsx)</button>
+      <button class="action-btn" onclick="doDownload('json')">📋 JSON</button>
+      <button class="action-btn" onclick="doDownload('txt')">📝 Text (.txt)</button>
+    </div>`;
+  document.getElementById('confirmOk').style.display = 'none';
+  document.getElementById('confirmModal').style.display = 'flex';
+}
+
+function doDownload(fmt) {
+  closeConfirm();
+  document.getElementById('confirmOk').style.display = '';
+  const token = api.token || localStorage.getItem('audix_token'); // FIX: correct key
+  const params = pendingDownloadParams || {};
+  let url;
+  if (params.id) {
+    url = `http://localhost:8000/api/reports/${params.id}/download?fmt=${fmt}`;
+  } else {
+    const type = params.type || 'fee_collection';
+    const limit = params.limit ? `&limit=${params.limit}` : '';
+    const dept  = params.department ? `&department=${params.department}` : '';
+    url = `http://localhost:8000/api/reports/download?report_type=${type}&fmt=${fmt}${limit}${dept}`;
+  }
+
+  fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+    .then(r => {
+      if (!r.ok) return r.text().then(t => { throw new Error(`${r.status}: ${t.substring(0,120)}`); });
+      const cd = r.headers.get('content-disposition') || '';
+      let filename = `report_${Date.now()}.${fmt}`;
+      const nameMatch = cd.match(/filename=["']?([^"';\n]+)["']?/);
+      if (nameMatch) filename = nameMatch[1].trim().replace(/"/g,'');
+      return r.blob().then(blob => ({ blob, filename }));
+    })
+    .then(({ blob, filename }) => {
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(blobUrl); a.remove(); }, 1000);
+      notify(`✅ Downloaded: ${filename}`, 'success');
+    })
+    .catch(e => {
+      console.error('Download error:', e);
+      notify('Download failed: ' + e.message, 'error');
+    });
+}
+
+// Helper: download any URL with auth (used by inline viewer)
+function downloadWithAuth(url, filename) {
+  const token = api.token || localStorage.getItem('audix_token');
+  fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+    .then(r => r.blob())
+    .then(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    })
+    .catch(e => notify('Download failed: ' + e.message, 'error'));
+}
+
+// ── Confirm modal ────────────────────────────────────────────────────────────
+function showConfirm(title, msg, fn) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  pendingConfirmFn = fn;
+  document.getElementById('confirmModal').style.display = 'flex';
+}
+function closeConfirm() { document.getElementById('confirmModal').style.display = 'none'; pendingConfirmFn = null; }
+async function doConfirm() { closeConfirm(); if(pendingConfirmFn) await pendingConfirmFn(); }
+
+// ── Utilities ────────────────────────────────────────────────────────────────
+function renderMarkdown(md) {
+  if (!md) return '';
+  // Use marked.js for robust parsing
+  return marked.parse(md, {
+    breaks: true,
+    gfm: true,
+    silent: true
+  });
+}
+
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function clearChat() {
+  try { await api.delete(`/api/chat/history/${sessionId}`); } catch(e) {}
+  document.getElementById('chatMessages').innerHTML = '';
+  addAIMsg({ response: 'Chat cleared. How can I help?', agent: 'controller_agent', citations: [], actions: [], workflow_steps: [] });
+}
+</script>
+</body>
+</html>

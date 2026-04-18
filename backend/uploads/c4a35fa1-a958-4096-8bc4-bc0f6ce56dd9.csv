@@ -1,0 +1,57 @@
+Metric,Value
+Total Records,4800
+Total Fees,"₹720,000,000"
+Collected,"₹313,450,000"
+Outstanding,"₹424,018,000"
+Collection Rate,43.5%
+Student ID,Name,Semester,Base Fee,CGST,SGST,IGST,Paid,Due,Status
+STU24ADMIN0001,ADMIN Student 1,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0001,ADMIN Student 1,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0001,ADMIN Student 1,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0001,ADMIN Student 1,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0002,ADMIN Student 2,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0002,ADMIN Student 2,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0002,ADMIN Student 2,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0002,ADMIN Student 2,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0003,ADMIN Student 3,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0003,ADMIN Student 3,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0003,ADMIN Student 3,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0003,ADMIN Student 3,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0004,ADMIN Student 4,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0004,ADMIN Student 4,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0004,ADMIN Student 4,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0004,ADMIN Student 4,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0005,ADMIN Student 5,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0005,ADMIN Student 5,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0005,ADMIN Student 5,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0005,ADMIN Student 5,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0006,ADMIN Student 6,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0006,ADMIN Student 6,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0006,ADMIN Student 6,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0006,ADMIN Student 6,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0007,ADMIN Student 7,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0007,ADMIN Student 7,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0007,ADMIN Student 7,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0007,ADMIN Student 7,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0008,ADMIN Student 8,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0008,ADMIN Student 8,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0008,ADMIN Student 8,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0008,ADMIN Student 8,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0009,ADMIN Student 9,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0009,ADMIN Student 9,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0009,ADMIN Student 9,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0009,ADMIN Student 9,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0010,ADMIN Student 10,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0010,ADMIN Student 10,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0010,ADMIN Student 10,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0010,ADMIN Student 10,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0011,ADMIN Student 11,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0011,ADMIN Student 11,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0011,ADMIN Student 11,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0011,ADMIN Student 11,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0012,ADMIN Student 12,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0012,ADMIN Student 12,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial
+STU24ADMIN0012,ADMIN Student 12,Spring 2024 Even,"₹150,000",₹0,₹0,₹0,₹0,"₹153,800",unpaid
+STU24ADMIN0012,ADMIN Student 12,Spring 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0013,ADMIN Student 13,Fall 2024 Even,"₹150,000",₹0,₹0,₹0,"₹150,000","₹3,300",paid
+STU24ADMIN0013,ADMIN Student 13,Fall 2024 Odd,"₹150,000",₹0,₹0,₹0,"₹50,000","₹103,800",partial

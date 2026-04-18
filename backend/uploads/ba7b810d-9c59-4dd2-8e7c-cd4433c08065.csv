@@ -1,0 +1,25 @@
+Student ID,Name,Semester,Due,Status
+VIT22BCS1001,Rahul Kumar,2024 Odd,"85,000",unpaid
+VIT22BCS1002,Priya Sharma,2024 Odd,"42,500",partial
+VIT22BCS1003,Arjun Nair,2024 Odd,"60,000",partial
+VIT22BCS1003,Arjun Nair,2024 Even,"95,000",unpaid
+VIT22BCS1004,Divya Reddy,2024 Odd,"67,500",partial
+VIT22BCS1004,Divya Reddy,2024 Even,"42,500",partial
+VIT22BCS1005,Karthik S,2024 Odd,"135,000",unpaid
+VIT22BCS1005,Karthik S,2024 Even,"60,000",partial
+VIT22BCS1006,Sneha Patel,2024 Odd,"42,500",partial
+VIT22BCS1007,Arun Krishnamurthy,2024 Even,"42,500",partial
+VIT22BCS1008,Meena Iyer,2024 Odd,"42,500",partial
+VIT22BCS1008,Meena Iyer,2024 Even,"120,000",unpaid
+VIT22BCS1010,Lakshmi B,2024 Odd,"120,000",unpaid
+VIT22BCS1010,Lakshmi B,2024 Even,"120,000",unpaid
+VIT22BEC1011,Rohan Mehta,2024 Odd,"95,000",unpaid
+VIT22BEC1011,Rohan Mehta,2024 Even,"95,000",unpaid
+VIT22BEC1012,Anjali Singh,2024 Even,"135,000",unpaid
+VIT22BEC1013,Suresh Babu,2024 Odd,"47,500",partial
+VIT22BEC1013,Suresh Babu,2024 Even,"47,500",partial
+VIT22BEC1016,Nithya Subramaniam,2024 Odd,"120,000",unpaid
+VIT22BEC1017,Dhruv Sharma,2024 Odd,"120,000",unpaid
+VIT22BEC1017,Dhruv Sharma,2024 Even,"47,500",partial
+VIT22BEC1019,Sanjay Kapoor,2024 Odd,"135,000",unpaid
+VIT22BEC1019,Sanjay Kapoor,2024 Even,"135,000",unpaid

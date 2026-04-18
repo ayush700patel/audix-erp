@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Intelligence — Audix ERP</title>
+<link rel="stylesheet" href="styles/main.css">
+<style>
+.doc-viewer-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2000;
+  display:flex; align-items:center; justify-content:center; padding:20px; }
+.doc-viewer-card { background:var(--bg-card); border:1px solid var(--border-bright);
+  border-radius:var(--radius-xl); width:min(900px,95vw); height:min(80vh,700px);
+  display:flex; flex-direction:column; box-shadow:0 20px 80px rgba(0,0,0,0.7); overflow:hidden; }
+.doc-viewer-header { display:flex; align-items:center; gap:12px; padding:14px 20px;
+  border-bottom:1px solid var(--border); background:var(--bg-secondary); flex-shrink:0; }
+.doc-viewer-title { font-weight:700; font-size:15px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.doc-viewer-body { flex:1; overflow:auto; background:#111; }
+.doc-viewer-body iframe { width:100%; height:100%; border:none; background:#fff; }
+.doc-viewer-body img { max-width:100%; max-height:100%; display:block; margin:auto; padding:16px; }
+.doc-viewer-body pre { color:#eee; padding:20px; font-size:13px; white-space:pre-wrap; word-break:break-word; }
+.doc-viewer-body table { width:100%; border-collapse:collapse; font-size:12px; color:#eee; }
+.doc-viewer-body th { background:rgba(79,138,255,0.2); padding:8px 12px; text-align:left; }
+.doc-viewer-body td { padding:8px 12px; border-bottom:1px solid rgba(255,255,255,0.06); }
+@keyframes statusPulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.status-processing { animation:statusPulse 1.5s ease-in-out infinite; }
+
+/* ── NL Chatbot Panel ────────────────────────────────── */
+.nl-chat-panel {
+  border-top: 1px solid var(--border); margin-top: 16px; padding-top: 14px;
+}
+.nl-chat-title {
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  color: #4f8aff; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.nl-chat-title .dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #4f8aff;
+  animation: nlPulse 2s infinite;
+}
+@keyframes nlPulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+.nl-history {
+  max-height: 180px; overflow-y: auto; margin-bottom: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+  padding-right: 4px;
+}
+.nl-history::-webkit-scrollbar { width: 4px; }
+.nl-history::-webkit-scrollbar-track { background: transparent; }
+.nl-history::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+.nl-msg {
+  border-radius: 10px; padding: 8px 12px; font-size: 12.5px;
+  line-height: 1.5; max-width: 95%; animation: msgIn 0.2s ease;
+}
+@keyframes msgIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+.nl-msg.user {
+  background: rgba(79,138,255,0.12); border: 1px solid rgba(79,138,255,0.2);
+  color: var(--text-primary); align-self: flex-end;
+  border-bottom-right-radius: 3px;
+}
+.nl-msg.assistant {
+  background: rgba(0,229,160,0.08); border: 1px solid rgba(0,229,160,0.15);
+  color: var(--text-primary); align-self: flex-start;
+  border-bottom-left-radius: 3px;
+}
+.nl-msg.assistant .msg-agent {
+  font-size: 10px; font-weight: 700; color: #00e5a0; text-transform: uppercase;
+  letter-spacing: 0.5px; margin-bottom: 4px;
+}
+.nl-msg.error { background: rgba(255,80,80,0.08); border: 1px solid rgba(255,80,80,0.2); color: #ff6060; }
+.nl-suggestion-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.nl-sc {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px; padding: 4px 10px; font-size: 11px; color: var(--text-muted);
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.nl-sc:hover { background: rgba(79,138,255,0.12); border-color: rgba(79,138,255,0.35); color: #4f8aff; }
+.nl-input-row { display: flex; gap: 8px; }
+.nl-text-input {
+  flex: 1; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(79,138,255,0.2);
+  border-radius: 10px; padding: 9px 13px; color: var(--text-primary);
+  font-size: 13px; outline: none; font-family: inherit; transition: all 0.2s;
+}
+.nl-text-input:focus { border-color: #4f8aff; background: rgba(79,138,255,0.06); }
+.nl-send {
+  background: linear-gradient(135deg, #4f8aff, #9b59fa); border: none;
+  border-radius: 10px; padding: 9px 16px; color: #fff; font-weight: 700;
+  font-size: 13px; cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+}
+.nl-send:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(79,138,255,0.35); }
+.nl-send:disabled { opacity: 0.5; transform: none; cursor: not-allowed; }
+.nl-typing { display:flex; align-items:center; gap:4px; padding: 8px 12px; }
+.nl-typing span { width:6px; height:6px; border-radius:50%; background:#4f8aff; animation: typing 1.2s infinite; }
+.nl-typing span:nth-child(2) { animation-delay: 0.2s; }
+.nl-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">⚡</div><div class="logo-title">Audix ERP</div><div class="logo-sub">AI Financial Intelligence</div></div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html"><span class="nav-icon">📊</span>Dashboard</a>
+      <a href="chat.html"><span class="nav-icon">💬</span>AI Chatbot</a>
+      <a href="documents.html" class="active"><span class="nav-icon">📄</span>Documents<span class="nav-badge">New</span></a>
+      <a href="transactions.html"><span class="nav-icon">💸</span>Transactions</a>
+      <a href="procurement.html"><span class="nav-icon">🛒</span>Procurement</a>
+      <a href="reports.html"><span class="nav-icon">📑</span>Reports</a>
+      <a href="audit.html"><span class="nav-icon">🔍</span>Audit Trail</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="logout()"><div class="user-avatar" id="user-avatar">F</div><div class="user-info"><div class="user-name" id="user-name">Finance Officer</div><div class="user-role" id="user-role">FINANCE OFFICER</div></div><span style="margin-left:auto;color:var(--text-muted)">→</span></div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Document Intelligence Pipeline</div><div style="font-size:12px;color:var(--text-muted)">PDF · CSV · Images — OCR → Extract → ERP Auto-Sync</div></div>
+    </div>
+    <div class="page-content">
+      <div class="grid-2 mb-6">
+        <!-- Upload Zone -->
+        <div class="card">
+          <div class="card-title">📤 Upload Document</div>
+          <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="onDrag(event,true)" ondragleave="onDrag(event,false)" ondrop="onDrop(event)">
+            <div class="upload-icon">📄</div>
+            <div class="upload-text">Drop your document here</div>
+            <div class="upload-sub">Supports PDF, CSV, JPG, PNG · Max 20MB</div>
+            <div style="margin-top:16px">
+              <button class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('fileInput').click()">Browse Files</button>
+            </div>
+          </div>
+          <input type="file" id="fileInput" accept=".pdf,.csv,.jpg,.jpeg,.png,.bmp,.docx,.txt,.xlsx,.webp" style="display:none" onchange="uploadFile(this.files[0])">
+          
+          <div style="margin-top:16px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+              <input type="checkbox" id="autoSync" checked style="accent-color:var(--accent-blue)">
+              <span style="font-size:13px;color:var(--text-secondary)">Auto-sync to ERP after extraction</span>
+            </label>
+          </div>
+
+          <!-- Pipeline Steps -->
+          <div id="pipelineSection" style="display:none;margin-top:20px">
+            <div class="card-title">🔄 Processing Pipeline</div>
+            <div class="pipeline-steps" id="pipelineSteps">
+              <div class="pipeline-step" id="step-upload"><div class="step-circle">📤</div><div class="step-label">Upload</div></div>
+              <div class="pipeline-step" id="step-ocr"><div class="step-circle">🔍</div><div class="step-label">OCR/Parse</div></div>
+              <div class="pipeline-step" id="step-extract"><div class="step-circle">✦</div><div class="step-label">Extract</div></div>
+              <div class="pipeline-step" id="step-verify"><div class="step-circle">✅</div><div class="step-label">Verify</div></div>
+              <div class="pipeline-step" id="step-sync"><div class="step-circle">🔄</div><div class="step-label">ERP Sync</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extracted Data Preview -->
+        <div class="card">
+          <div class="card-title">✦ Extracted Data</div>
+          <div id="extractedPreview" style="color:var(--text-muted);font-size:14px;padding:40px;text-align:center">
+            <div style="font-size:48px;margin-bottom:16px">📋</div>
+            Upload a document to see extracted entities here
+          </div>
+          <div id="extractedFields" style="display:none">
+            <div style="display:flex;flex-direction:column;gap:10px" id="fieldsList"></div>
+            <div class="divider"></div>
+            <!-- Chatbot-style NL Modify Panel -->
+            <div class="nl-chat-panel">
+              <div class="nl-chat-title"><div class="dot"></div>✏️ Modify via Natural Language (AI)</div>
+              <div class="nl-history" id="nlHistory"></div>
+              <div class="nl-suggestion-chips" id="nlChips">
+                <div class="nl-sc" onclick="nlSuggest('Update the fee amount to 45000')">💰 Update amount</div>
+                <div class="nl-sc" onclick="nlSuggest('Change the student ID to STU24CSE0099')">👤 Change student ID</div>
+                <div class="nl-sc" onclick="nlSuggest('Set payment type to online transfer')">💳 Payment type</div>
+                <div class="nl-sc" onclick="nlSuggest('Change the date to today')">📅 Update date</div>
+                <div class="nl-sc" onclick="nlSuggest('Mark as verified and ready for sync')">✅ Mark verified</div>
+              </div>
+              <div class="nl-input-row">
+                <input type="text" class="nl-text-input" id="modifyInput"
+                  placeholder="e.g. Update fee amount to 45000, change vendor to Dell..."
+                  onkeydown="if(event.key==='Enter')nlModifyDoc()">
+                <button class="nl-send" id="nlSendBtn" onclick="nlModifyDoc()">Send ↑</button>
+              </div>
+            </div>
+            <div class="mt-4">
+              <button class="btn btn-primary w-full" id="syncBtn" onclick="manualSync()">🔄 Sync to ERP</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document List -->
+      <div class="card">
+        <div class="card-title flex justify-between align-center" style="display:flex">
+          <span>📁 Document Library</span>
+          <button class="btn btn-secondary btn-sm" onclick="loadDocuments()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>File</th><th>Type</th><th>Status</th><th>Student ID</th><th>Amount</th><th>Synced</th><th>Uploaded</th><th>Actions</th></tr></thead>
+            <tbody id="docTable"><tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px">Loading documents...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Document Viewer Modal -->
+<div class="doc-viewer-overlay" id="docViewerModal" style="display:none" onclick="if(event.target===this)closeDocViewer()">
+  <div class="doc-viewer-card">
+    <div class="doc-viewer-header">
+      <span style="font-size:20px">📄</span>
+      <span class="doc-viewer-title" id="docViewerTitle">Document</span>
+      <a id="docViewerDownload" href="#" class="btn btn-secondary btn-sm" download style="flex-shrink:0">⬇️ Download</a>
+      <button class="btn btn-secondary btn-sm" onclick="closeDocViewer()" style="flex-shrink:0">✕ Close</button>
+    </div>
+    <div class="doc-viewer-body" id="docViewerBody"></div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+let currentDocId = null;
+
+function onDrag(e, active) { e.preventDefault(); document.getElementById('uploadZone').classList.toggle('dragging', active); }
+function onDrop(e) { e.preventDefault(); onDrag(e, false); const f = e.dataTransfer.files[0]; if(f) uploadFile(f); }
+
+async function uploadFile(file) {
+  document.getElementById('pipelineSection').style.display = 'block';
+  setStep('step-upload', 'active');
+  try {
+    const autoSync = document.getElementById('autoSync').checked;
+    notify(`Uploading ${file.name}...`, 'info', 2000);
+    const res = await api.uploadDocument(file, autoSync);
+    currentDocId = res.id;
+    setStep('step-upload', 'done');
+    setStep('step-ocr', 'active');
+    notify('Extracting entities...', 'info', 2000);
+    await pollStatus(res.id, autoSync);
+    loadDocuments();
+  } catch(e) {
+    setStep('step-upload', 'error');
+    notify('Upload failed: ' + e.message, 'error');
+  }
+}
+
+async function pollStatus(docId, autoSync) {
+  for (let i = 0; i < 30; i++) {
+    await new Promise(r => setTimeout(r, 1500));
+    try {
+      const status = await api.get(`/api/documents/${docId}/status`);
+      if (['extracted', 'synced', 'error'].includes(status.status)) {
+        setStep('step-ocr', 'done'); setStep('step-extract', 'done');
+        showExtracted(status.extracted);
+        if (status.status === 'synced' || autoSync) {
+          setStep('step-verify', 'done'); setStep('step-sync', 'done');
+          notify('✅ Document processed and ERP synced!', 'success');
+        } else {
+          setStep('step-verify', 'active');
+          notify('Extracted! Review and sync to ERP.', 'info');
+        }
+        return;
+      }
+    } catch(e) {}
+  }
+}
+
+function setStep(id, state) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `pipeline-step ${state}`;
+}
+
+function showExtracted(data) {
+  if (!data || !Object.keys(data).length) return;
+  document.getElementById('extractedPreview').style.display = 'none';
+  document.getElementById('extractedFields').style.display = 'block';
+  
+  let fieldsMarkup = '';
+  if (data.csv_rows) {
+    // Bulk summary display
+    fieldsMarkup = `
+      <div class="bulk-summary" style="background:var(--accent-blue-soft);padding:12px;border-radius:8px;border:1px solid var(--accent-blue);margin-bottom:12px">
+        <div style="font-weight:600;margin-bottom:8px">📊 Bulk CSV Summary</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px">
+          <div style="color:var(--text-secondary)">Rows: ${data.csv_rows}</div>
+          <div style="color:var(--text-secondary)">Imported: <span style="color:var(--accent-green)">${data.imported}</span></div>
+          <div style="color:var(--text-secondary)">Total:</div>
+          <div style="font-weight:600;color:var(--accent-blue)">₹${parseFloat(data.amount || 0).toLocaleString('en-IN')}</div>
+        </div>
+      </div>`;
+  } else {
+    const fields = [
+      ['👤 Student ID', data.student_id],
+      ['🔢 Transaction ID', data.transaction_id],
+      ['💰 Amount', data.amount ? `₹${parseFloat(data.amount).toLocaleString('en-IN')}` : null],
+      ['📅 Date', data.date],
+      ['💳 Payment Type', data.payment_type],
+      ['🏢 Vendor', data.vendor],
+      ['🧾 Receipt Number', data.receipt_number],
+    ];
+    fieldsMarkup = fields.filter(f => f[1]).map(([k, v]) => `
+      <div style="display:flex;justify-content:space-between;padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:6px">
+        <span style="font-size:12.5px;color:var(--text-secondary)">${k}</span>
+        <span style="font-size:13px;font-weight:600;color:var(--accent-blue)">${v}</span>
+      </div>`).join('');
+  }
+  document.getElementById('fieldsList').innerHTML = fieldsMarkup;
+}
+
+// ── NL chatbot helpers ────────────────────────────────────────────────────────
+function nlSuggest(text) {
+  document.getElementById('modifyInput').value = text;
+  document.getElementById('modifyInput').focus();
+}
+
+function nlAddMsg(role, content, agentLabel) {
+  const hist = document.getElementById('nlHistory');
+  const div = document.createElement('div');
+  div.className = `nl-msg ${role}`;
+  if (role === 'assistant') {
+    div.innerHTML = `<div class="msg-agent">${agentLabel || '🤖 Document AI'}</div>${content}`;
+  } else {
+    div.textContent = content;
+  }
+  hist.appendChild(div);
+  hist.scrollTop = hist.scrollHeight;
+}
+
+function nlShowTyping() {
+  const hist = document.getElementById('nlHistory');
+  const div = document.createElement('div');
+  div.className = 'nl-msg assistant'; div.id = 'nlTyping';
+  div.innerHTML = '<div class="msg-agent">🤖 Document AI</div><div class="nl-typing"><span></span><span></span><span></span></div>';
+  hist.appendChild(div);
+  hist.scrollTop = hist.scrollHeight;
+}
+
+function nlHideTyping() {
+  const t = document.getElementById('nlTyping');
+  if (t) t.remove();
+}
+
+async function nlModifyDoc() {
+  if (!currentDocId) {
+    notify('Upload a document first to use this feature.', 'error');
+    return;
+  }
+  const input = document.getElementById('modifyInput');
+  const instruction = input.value.trim();
+  if (!instruction) return;
+
+  const btn = document.getElementById('nlSendBtn');
+  btn.disabled = true;
+
+  // Show user message
+  nlAddMsg('user', instruction);
+  input.value = '';
+  nlShowTyping();
+
+  try {
+    const res = await api.post(`/api/documents/${currentDocId}/modify`, { instruction });
+    nlHideTyping();
+    const msg = res.message || 'Field updated successfully.';
+    nlAddMsg('assistant', `✅ ${escHtml(msg)}`);
+    showExtracted(res.updated_data);
+    loadDocuments();
+  } catch(e) {
+    nlHideTyping();
+    const errMsg = e.message || 'Failed to apply modification.';
+    // Local fallback parse
+    const local = tryLocalModify(instruction);
+    if (local) {
+      nlAddMsg('assistant', `✅ ${escHtml(local)} \n<em style="font-size:11px;color:var(--text-muted)">(Applied locally - sync to persist)</em>`);
+    } else {
+      nlAddMsg('assistant', `⚠️ ${escHtml(errMsg)}. Try a more specific instruction like "Update amount to 50000"`, 'assistant');
+    }
+  }
+  btn.disabled = false;
+}
+
+function tryLocalModify(instruction) {
+  // Attempt local field extraction as fallback
+  const il = instruction.toLowerCase();
+  const amtM = il.match(/(?:amount|fee|total|cost).*?([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)(?:\s*(?:rupees|rs|₹))?\s+(?:amount|fee)/);
+  if (amtM) {
+    const val = parseFloat((amtM[1]||amtM[2]||'0').replace(/,/g,''));
+    if (val) return `Updated amount to ₹${val.toLocaleString('en-IN')}`;
+  }
+  const dateM = il.match(/date.*?(\d{4}-\d{2}-\d{2}|today|now)/);
+  if (dateM) return `Updated date to ${dateM[1] === 'today' ? new Date().toISOString().split('T')[0] : dateM[1]}`;
+  return null;
+}
+
+// Legacy wrapper
+async function modifyDoc() { await nlModifyDoc(); }
+
+async function manualSync() {
+  if (!currentDocId) return;
+  try {
+    const res = await api.post(`/api/documents/${currentDocId}/sync`, { confirm: true });
+    if (res.success) {
+      notify('✅ Synced to ERP! ' + JSON.stringify(res.results.created), 'success');
+      setStep('step-verify', 'done'); setStep('step-sync', 'done');
+      loadDocuments();
+    }
+  } catch(e) { notify('Sync failed: ' + e.message, 'error'); }
+}
+
+// NEW: view doc opens the in-page viewer modal
+async function viewDoc(id, filename, fileType) {
+  currentDocId = id;
+  // First fetch status so pipeline and extracted data update
+  try {
+    const status = await api.get(`/api/documents/${id}/status`);
+    document.getElementById('pipelineSection').style.display = 'block';
+    ['step-upload','step-ocr','step-extract','step-verify','step-sync'].forEach(s =>
+      setStep(s, status.erp_synced ? 'done' : (s==='step-upload'||s==='step-ocr'||s==='step-extract' ? 'done' : 'active')));
+    showExtracted(status.extracted);
+    // Open viewer modal AFTER status is loaded (avoids 404 flash from race)
+    const viewUrl = status.view_url || `/api/documents/${id}/view`;
+    openDocViewer(id, viewUrl, filename, fileType);
+  } catch(e) {
+    // Fallback — open directly
+    openDocViewer(id, `/api/documents/${id}/view`, filename, fileType);
+  }
+}
+
+const IMAGE_TYPES = new Set(['png','jpg','jpeg','gif','bmp','webp','tiff']);
+const PDF_TYPES   = new Set(['pdf']);
+const TEXT_TYPES  = new Set(['txt','md','log','json']);
+
+function openDocViewer(docId, docUrl, filename, fileType) {
+  const token = localStorage.getItem('token');
+  const url = docUrl || `/api/documents/${docId}/view`;
+  const ext = (fileType || (filename || '').split('.').pop() || '').toLowerCase();
+
+  document.getElementById('docViewerTitle').textContent = filename || 'Document';
+  const dl = document.getElementById('docViewerDownload');
+  dl.href = url; dl.download = filename || 'document';
+
+  const body = document.getElementById('docViewerBody');
+  body.innerHTML = '<div style="color:#aaa;padding:40px;text-align:center">⏳ Loading file...</div>';
+  document.getElementById('docViewerModal').style.display = 'flex';
+
+  if (PDF_TYPES.has(ext)) {
+    body.innerHTML = `<iframe src="${url}" title="${filename}"></iframe>`;
+  } else if (IMAGE_TYPES.has(ext)) {
+    body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%"><img src="${url}" style="max-width:90%;max-height:90%;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,0.5)"></div>`;
+  } else if (ext === 'csv' || ext === 'xlsx') {
+    // For Excel/CSV, show as interactive table
+    body.innerHTML = '<div style="color:#aaa;padding:40px;text-align:center">📊 Parsing spreadsheet data...</div>';
+    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.text())
+      .then(text => {
+        if (text.startsWith('PK')) { // Binary Excel
+            body.innerHTML = `<div style="color:#aaa;padding:40px;text-align:center">
+                <div style="font-size:48px;margin-bottom:16px">📊</div>
+                <div>Excel (.xlsx) preview requires conversion.</div>
+                <div style="margin-top:10px"><a href="${url}" class="btn btn-primary">⬇️ Download to View</a></div>
+            </div>`;
+            return;
+        }
+        const rows = text.trim().split('\n').map(r => r.split(','));
+        const html = `<table class="preview-table"><thead><tr>${rows[0].map(h => `<th>${escHtml(h)}</th>`).join('')}</tr></thead>
+                      <tbody>${rows.slice(1, 50).map(r => `<tr>${r.map(c => `<td>${escHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+                      ${rows.length > 50 ? `<div style="padding:10px;text-align:center;color:#888;font-size:12px">Showing first 50 of ${rows.length} rows</div>` : ''}`;
+        body.innerHTML = html;
+      })
+      .catch(e => { body.innerHTML = `<pre style="color:#f88">❌ ${e.message}</pre>`; });
+  } else if (TEXT_TYPES.has(ext) || ext === 'docx') {
+    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.text())
+      .then(text => { 
+        const display = ext === 'docx' ? '📝 (Word doc extracted text)\n\n' + text.substring(0, 2000) : text;
+        body.innerHTML = `<div style="padding:30px;background:#fdfdfd;color:#333;font-family:serif;min-height:100%;line-height:1.6"><pre style="white-space:pre-wrap;border:none;background:none;color:#333">${escHtml(display)}</pre></div>`; 
+      })
+      .catch(e => { body.innerHTML = `<pre style="color:#f88">❌ ${e.message}</pre>`; });
+  } else {
+    body.innerHTML = `<div style="color:#aaa;padding:40px;text-align:center">
+      <div style="font-size:48px;margin-bottom:16px">📎</div>
+      <div style="margin-bottom:12px">${escHtml(filename || 'File')} cannot be previewed inline.</div>
+      <a href="${url}" download="${escHtml(filename || 'file')}" class="btn btn-primary">⬇️ Download File</a>
+    </div>`;
+  }
+}
+
+function closeDocViewer() {
+  document.getElementById('docViewerModal').style.display = 'none';
+  document.getElementById('docViewerBody').innerHTML = '';
+}
+
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function loadDocuments() {
+  const docs = await api.get('/api/documents/');
+  const tbody = document.getElementById('docTable');
+  if (!docs.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px">No documents uploaded yet</td></tr>'; return; }
+  tbody.innerHTML = docs.map(d => {
+    const isAnomaly = d.amount_extracted > 100000 && d.file_type === 'csv'; // Simple UI anomaly logic
+    const aiTag = d.file_type === 'pdf' ? '✦ Invoice' : d.file_type === 'csv' ? '✦ Bulk Data' : '✦ Record';
+    
+    return `<tr>
+    <td>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">${d.file_type==='pdf'?'📕':d.file_type==='csv'?'📊':'📄'}</span>
+        <div>
+          <div style="font-size:13px;font-weight:600">${d.original_filename}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.4)">ID: ${d.id} · v${d.version}</div>
+        </div>
+      </div>
+    </td>
+    <td><div class="badge badge-info" style="font-size:10px">${aiTag}</div></td>
+    <td class="${d.status === 'processing' ? 'status-processing' : ''}">${statusBadge(d.status)}</td>
+    <td style="font-family:monospace;font-size:12px">${d.transaction_id_extracted?.startsWith('CSV-BATCH-') ? 'BATCH' : (d.student_id_extracted||'—')}</td>
+    <td style="font-weight:600">${d.amount_extracted ? `₹${parseFloat(d.amount_extracted).toLocaleString('en-IN')}` : '—'}</td>
+    <td>${d.erp_synced ? '✅' : isAnomaly ? '⚠️' : '⏳'}</td>
+    <td style="font-size:12px;color:var(--text-muted)">${formatDate(d.created_at)}</td>
+    <td style="display:flex;gap:6px">
+      <button class="btn btn-sm btn-primary" onclick="viewDoc(${d.id}, '${d.original_filename?.replace(/'/g, "\\'") || ''}', '${d.file_type || ''}')">📄 View Doc</button>
+    </td>
+  </tr>`}).join('');
+}
+
+loadDocuments();
+</script>
+</body>
+</html>

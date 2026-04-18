@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audix ERP — AI Financial Workflow | PS16</title>
+<meta name="description" content="AI-Driven Financial Workflow Automation for Educational Institutions — PS16 VIT Hackathon">
+<link rel="stylesheet" href="styles/main.css">
+<style>
+.login-page { min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg-primary); position:relative; overflow:hidden; }
+.login-page::before { content:''; position:fixed; inset:0; background:radial-gradient(ellipse 60% 80% at 0% 50%, rgba(79,138,255,0.12) 0%, transparent 60%), radial-gradient(ellipse 50% 60% at 100% 50%, rgba(155,89,250,0.1) 0%, transparent 60%); }
+.orb { position:fixed; border-radius:50%; filter:blur(80px); pointer-events:none; animation:float 8s ease-in-out infinite; }
+.orb1 { width:400px; height:400px; background:rgba(79,138,255,0.08); top:-100px; left:-100px; }
+.orb2 { width:350px; height:350px; background:rgba(155,89,250,0.07); bottom:-80px; right:-80px; animation-delay:4s; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-30px)} }
+.particle { position:fixed; width:2px; height:2px; background:var(--accent-blue); border-radius:50%; opacity:0.4; animation:particle-float linear infinite; }
+@keyframes particle-float { 0%{transform:translateY(0) translateX(0);opacity:0.4} 100%{transform:translateY(-100vh) translateX(20px);opacity:0} }
+.login-wrap { display:flex; align-items:center; gap:80px; position:relative; z-index:1; padding:40px; }
+.login-hero { max-width:480px; }
+.login-hero .hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(79,138,255,0.1); border:1px solid var(--border-bright); border-radius:20px; padding:6px 14px; font-size:12px; color:var(--accent-blue); font-weight:600; margin-bottom:24px; }
+.login-hero h1 { font-size:52px; font-weight:800; line-height:1.1; letter-spacing:-2px; margin-bottom:16px; }
+.login-hero h1 span { background:var(--gradient-main); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.login-hero p { font-size:17px; color:var(--text-secondary); line-height:1.6; margin-bottom:32px; }
+.feature-list { display:flex; flex-direction:column; gap:14px; }
+.feature-item { display:flex; align-items:center; gap:14px; padding:14px 18px; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:var(--radius-md); }
+.feature-icon { font-size:22px; }
+.feature-text strong { display:block; font-size:13.5px; font-weight:600; margin-bottom:3px; }
+.feature-text span { font-size:12px; color:var(--text-muted); }
+.login-card { background:var(--bg-glass); backdrop-filter:blur(40px); border:1px solid var(--border-bright); border-radius:var(--radius-xl); padding:48px; width:420px; box-shadow:0 20px 80px rgba(0,0,0,0.5); flex-shrink:0; }
+.login-card .logo { display:flex; align-items:center; gap:14px; margin-bottom:32px; }
+.login-card .logo-icon { width:48px; height:48px; background:var(--gradient-main); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:0 4px 20px rgba(79,138,255,0.4); }
+.login-card .logo-text h2 { font-size:24px; font-weight:800; background:var(--gradient-main); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.login-card .logo-text p { font-size:11px; color:var(--text-muted); }
+.quick-login { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:24px; }
+.quick-btn { padding:8px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:8px; text-align:center; cursor:pointer; transition:var(--transition); }
+.quick-btn:hover { background:rgba(79,138,255,0.1); border-color:var(--border-bright); }
+.quick-btn .role { font-size:10px; color:var(--text-muted); }
+.quick-btn .name { font-size:12px; font-weight:600; }
+.login-divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:var(--text-muted); font-size:12px; }
+.login-divider::before, .login-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.login-btn { width:100%; padding:14px; background:var(--gradient-main); border:none; border-radius:var(--radius-sm); color:white; font-size:15px; font-weight:700; cursor:pointer; transition:var(--transition); display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; }
+.login-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(79,138,255,0.5); }
+.login-btn:disabled { opacity:0.6; cursor:default; transform:none; }
+.vit-badge { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:24px; padding-top:20px; border-top:1px solid var(--border); }
+.vit-badge img { height:28px; filter:brightness(0) invert(1) opacity(0.5); }
+.vit-badge span { font-size:11px; color:var(--text-muted); }
+</style>
+</head>
+<body class="login-page">
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="login-wrap">
+  <div class="login-hero">
+    <div class="hero-badge">🏆 PS16 — VIT Hackathon 2026</div>
+    <h1>Audix <span>ERP</span></h1>
+    <p>AI-Driven Financial Workflow Automation for Educational Institutions. Powered by multi-agent AI, intelligent document processing, and real-time analytics.</p>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-text"><strong>5 Specialized AI Agents</strong><span>Retriever · Verifier · Drafting · Procurement · Controller</span></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">📄</div>
+        <div class="feature-text"><strong>Intelligent Document Pipeline</strong><span>PDF/CSV/Image → OCR → Extract → ERP Auto-Sync</span></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">📊</div>
+        <div class="feature-text"><strong>Real-time Dashboards</strong><span>KPIs, budget utilization, audit trail, fee trends</span></div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">✅</div>
+        <div class="feature-text"><strong>Human-in-the-Loop</strong><span>Every AI action requires confirmation before ERP mutation</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-card">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-text"><h2>Audix ERP</h2><p>Financial Intelligence Platform</p></div>
+    </div>
+
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Quick Login (Demo) &mdash; all use <code style="background:rgba(255,255,255,0.07);padding:1px 5px;border-radius:4px;font-size:11px">password123</code></p>
+    <div class="quick-login">
+      <div class="quick-btn" onclick="quickLogin('finance.officer@institution.edu','password123')"><div class="role">💰 Finance</div><div class="name">Officer</div></div>
+      <div class="quick-btn" onclick="quickLogin('admin@institution.edu','password123')"><div class="role">👑 Super</div><div class="name">Admin</div></div>
+      <div class="quick-btn" onclick="quickLogin('auditor@institution.edu','password123')"><div class="role">🔍 Audit</div><div class="name">Auditor</div></div>
+      <div class="quick-btn" onclick="quickLogin('finance.head@institution.edu','password123')"><div class="role">🏛️ Finance</div><div class="name">Head</div></div>
+    </div>
+    <div class="login-divider">or sign in manually</div>
+
+    <form id="loginForm" onsubmit="doLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="email" class="form-control" placeholder="admin@institution.edu" value="admin@institution.edu" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="password" class="form-control" placeholder="••••••••" value="password123" required>
+      </div>
+      <div id="loginError" style="color:var(--accent-red);font-size:13px;margin-bottom:12px;display:none"></div>
+      <button type="submit" class="login-btn" id="loginBtn">
+        <span>Sign In to Dashboard</span>
+        <span>→</span>
+      </button>
+    </form>
+
+    <div class="vit-badge">
+      <span>VIT Vellore · MeitY Startup Hub · IIC · Audix</span>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+// Remove auth guard for login page
+if (api.token) window.location.href = '/dashboard.html';
+
+async function doLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const err = document.getElementById('loginError');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Signing in...';
+  err.style.display = 'none';
+  try {
+    await api.login(document.getElementById('email').value, document.getElementById('password').value);
+    window.location.href = '/dashboard.html';
+  } catch(ex) {
+    err.textContent = ex.message; err.style.display='block';
+    btn.disabled=false; btn.innerHTML='<span>Sign In to Dashboard</span><span>→</span>';
+  }
+}
+
+function quickLogin(email, pass) {
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pass;
+  doLogin(new Event('click'));
+}
+</script>
+</body>
+</html>
